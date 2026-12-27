@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>xarX</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;background:linear-gradient(#1b4f8f,#030a1c) fixed;color:#fff;font:16px -apple-system,system-ui,sans-serif}
+main{max-width:430px;margin:auto;padding:calc(env(safe-area-inset-top) + 14px) 14px 30px}
+h1{text-align:center;font-weight:200;letter-spacing:.25em}
+button,input,.row{font:inherit;border-radius:14px;padding:11px;border:1px solid #bfe6ff66;background:#ffffff1c;color:#fff}
+button{cursor:pointer}input{flex:1;min-width:0;width:100%}
+.line{display:flex;gap:6px;margin-top:10px}
+.row{display:block;width:100%;margin-top:8px;text-align:left}
+[hidden]{display:none!important}
+#msgs{height:45vh;overflow:auto;display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.m{max-width:80%;padding:8px 12px;border-radius:14px;background:#ffffff22;align-self:flex-start;overflow-wrap:anywhere}
+.me{align-self:flex-end;background:#2b7fd0}
+.m img,.m audio{max-width:100%;display:block}
+iframe{width:100%;height:200px;border:0;border-radius:14px}
+#share{background:#b3263e;width:100%;margin-top:8px}
+</style></head><body>
+<main>
+<h1>❄️ xarX</h1>
+<p id="err" role="alert"></p>
+<section id="login">
+<button class="row" id="google">Google ile giriş</button>
+<button class="row" id="apple" hidden> Apple ile giriş</button>
+</section>
+<section id="home" hidden>
+<p>Senin ID’n: <b id="code"></b></p>
+<div class="line"><input id="find" placeholder="Arkadaş ID’si" maxlength="8"><button id="add">İstek gönder</button></div>
+<div id="chats"></div>
+<div class="line"><input id="wa" type="tel" placeholder="05xx numara"><button id="ask">Sorgula</button></div>
+<button class="row" id="out">Çıkış</button>
+</section>
+<section id="chat" hidden>
+<div class="line"><button id="back">‹</button><b id="who"></b></div>
+<div id="map"></div>
+<div id="msgs"></div>
+<div id="menu" hidden>
+<button class="row" id="photo">📷 Fotoğraf gönder</button>
+<button class="row" id="want">📍 Konumunu iste</button>
+<button class="row" id="give">📡 Konumumu paylaş</button>
+</div>
+<div class="line"><button id="plus" aria-label="Ekle">＋</button><input id="text" placeholder="Mesaj" maxlength="1000"><button id="mic" aria-label="Sesli mesaj">🎤</button><button id="send">➤</button></div>
+<input id="file" type="file" accept="image/*" hidden>
+</section>
+<button id="share" hidden>📍 Konumun paylaşılıyor. Durdur</button>
+</main>
+<script type="module">
+const V='https://www.gstatic.com/firebasejs/10.12.2/firebase-';
+// FIREBASE AYARLARINI BURAYA YAPIŞTIR
+const cfg={apiKey:'AIzaSyBpCR50K8bgtAFb6WYRiPEVUrxoKt-XiRQ',authDomain:'xarx-ad72b.firebaseapp.com',projectId:'xarx-ad72b',storageBucket:'xarx-ad72b.firebasestorage.app',messagingSenderId:'203826631235',appId:'1:203826631235:web:25528f5f6ab063fe817af6'};
+const $=i=>document.getElementById(i);
+const fail=e=>$('err').textContent='Olmadı: '+(e.code||e.message);
+if(!cfg.apiKey){$('err').textContent='Kurulum gerekli: dosyaya Firebase ayarlarını ekle.';throw new Error('config')}
+const {initializeApp}=await import(V+'app.js');
+const A=await import(V+'auth.js'),F=await import(V+'firestore.js');
+const app=initializeApp(cfg),auth=A.getAuth(app),db=F.getFirestore(app);
+const ref=(...p)=>F.doc(db,...p);
+let me,my,cid,subs=[],listSub,watch,timer,shareRef,rec;
+const view=v=>['login','home','chat'].forEach(i=>$(i).hidden=i!==v);
+const el=(t,text,cls)=>{const e=document.createElement(t);e.textContent=text||'';if(cls)e.className=cls;return e};
+const on=(id,fn)=>$(id).onclick=async()=>{$('err').textContent='';try{await fn()}catch(e){fail(e)}};
+
+on('google',()=>A.signInWithPopup(auth,new A.GoogleAuthProvider()));
+on('apple',()=>A.signInWithPopup(auth,new A.OAuthProvider('apple.com')));
+on('out',async()=>{await stop();await A.signOut(auth)});
+
+A.onAuthStateChanged(auth,async u=>{try{
+listSub?.();leave();me=u;if(!u){view('login');return}
+const s=await F.getDoc(ref('users',u.uid));
+if(s.exists())my=s.data();else{
+const abc='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const code=[...crypto.getRandomValues(new Uint8Array(8))].map(n=>abc[n%32]).join('');
+my={code,name:(u.displayName||'Kullanıcı').slice(0,40)};
+const b=F.writeBatch(db);b.set(ref('codes',code),{uid:u.uid,name:my.name});b.set(ref('users',u.uid),my);await b.commit()}
+$('code').textContent=my.code;view('home');
+listSub=F.onSnapshot(F.query(F.collection(db,'chats'),F.where('members','array-contains',u.uid)),q=>{
+$('chats').replaceChildren(...q.docs.map(d=>{const c=d.data(),mine=c.from===u.uid,name=mine?c.toName:c.fromName+' ('+c.fromCode+')';
+const b=el('button',name+(c.status==='ok'?'':mine?' · bekliyor':' · istek: kabul et?'),'row');
+b.onclick=()=>{if(c.status==='ok')open(d.id,name);else if(!mine){
+if(confirm(name+' isteğini kabul ediyor musun?'))F.updateDoc(d.ref,{status:'ok'}).catch(fail);else F.deleteDoc(d.ref).catch(fail)}};return b}))},fail)
+}catch(e){fail(e)}});
+
+on('add',async()=>{const s=await F.getDoc(ref('codes',$('find').value.trim().toUpperCase()||'-'));
+if(!s.exists()||s.data().uid===me.uid)throw new Error('ID bulunamadı');
+const members=[me.uid,s.data().uid].sort();
+await F.setDoc(ref('chats',members.join('_')),{members,from:me.uid,fromName:my.name,fromCode:my.code,toName:s.data().name,status:'pending'});
+$('find').value=''});
+
+on('ask',()=>{let n=$('wa').value.replace(/\D/g,'');if(n.startsWith('00'))n=n.slice(2);else if(n.startsWith('0'))n='90'+n.slice(1);else if(n.length===10)n='90'+n;if(n)location.href='https://wa.me/'+n});
+
+function leave(){subs.forEach(f=>f());subs=[];cid=null;$('map').replaceChildren();$('msgs').replaceChildren()}
+function open(id,name){leave();cid=id;view('chat');$('who').textContent=name;$('menu').hidden=true;
+const other=id.split('_').find(x=>x!==me.uid);
+subs.push(F.onSnapshot(F.query(F.collection(db,'chats',id,'msgs'),F.orderBy('at'),F.limitToLast(50)),q=>{
+$('msgs').replaceChildren(...q.docs.map(d=>{const m=d.data(),mine=m.from===me.uid,box=el('div','','m'+(mine?' me':''));
+if(m.type==='text')box.textContent=m.data;
+else if(m.type==='locreq'){box.textContent='📍 Konum isteği';if(!mine){const b=el('button','Paylaş','row');b.onclick=()=>give().catch(fail);box.append(b)}}
+else if(String(m.data).startsWith('data:')){const x=el(m.type==='img'?'img':'audio');x.src=m.data;x.controls=true;box.append(x)}
+return box}));$('msgs').scrollTop=1e9},fail));
+subs.push(F.onSnapshot(ref('chats',id,'loc',other),s=>{const p=s.data();
+if(!p||p.until.toMillis()<Date.now()){$('map').replaceChildren();return}
+const la=Number(p.lat),lo=Number(p.lng),f=el('iframe');
+f.src=`https://www.openstreetmap.org/export/embed.html?bbox=${lo-.004},${la-.003},${lo+.004},${la+.003}&marker=${la},${lo}`;
+$('map').replaceChildren(el('p','Canlı konum, son: '+p.at),f)},()=>$('map').replaceChildren()))}
+
+async function post(type,data){if(data.length>900000)throw new Error('Dosya çok büyük');
+await F.addDoc(F.collection(db,'chats',cid,'msgs'),{from:me.uid,type,data,at:F.serverTimestamp()})}
+on('back',()=>{leave();view('home')});
+on('send',async()=>{const t=$('text').value.trim();if(t){$('text').value='';await post('text',t)}});
+on('plus',()=>{$('menu').hidden=!$('menu').hidden});
+on('photo',()=>$('file').click());
+on('want',()=>post('locreq',''));
+on('give',()=>give());
+$('file').onchange=async e=>{try{const f=e.target.files[0];if(!f)return;const i=await createImageBitmap(f),k=Math.min(1,900/Math.max(i.width,i.height)),c=el('canvas');
+c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);await post('img',c.toDataURL('image/jpeg',.6))}catch(x){fail(x)}e.target.value=''};
+on('mic',async()=>{if(rec){rec.stop();return}
+const s=await navigator.mediaDevices.getUserMedia({audio:true}),parts=[],target=cid;
+rec=new MediaRecorder(s,MediaRecorder.isTypeSupported('audio/mp4')?{mimeType:'audio/mp4'}:{});
+rec.ondataavailable=e=>parts.push(e.data);
+rec.onstop=()=>{s.getTracks().forEach(t=>t.stop());$('mic').textContent='🎤';const type=rec.mimeType;rec=null;
+const r=new FileReader();r.onload=()=>{if(cid===target)post('audio',r.result).catch(fail)};r.readAsDataURL(new Blob(parts,{type}))};
+rec.start();$('mic').textContent='⏹';const cur=rec;setTimeout(()=>{if(cur.state==='recording')cur.stop()},30000)});
+
+async function give(){const name=$('who').textContent;
+if(!confirm('Canlı konumunu '+name+' görecek. Onaylıyor musun?'))return;
+if(!confirm('Son onay: 1 saat boyunca, sayfa açıkken paylaşılacak. İstediğin an durdurabilirsin.'))return;
+await stop();shareRef=ref('chats',cid,'loc',me.uid);
+const r=shareRef,end=Date.now()+59*60000;let last=0;$('share').hidden=false;
+watch=navigator.geolocation.watchPosition(p=>{if(shareRef!==r||Date.now()-last<10000)return;last=Date.now();
+F.setDoc(r,{lat:p.coords.latitude,lng:p.coords.longitude,at:new Date().toLocaleTimeString('tr-TR'),until:F.Timestamp.fromMillis(end)}).catch(fail)},
+e=>{fail(e);stop()},{enableHighAccuracy:true});
+timer=setTimeout(stop,59*60000)}
+async function stop(){if(watch!=null)navigator.geolocation.clearWatch(watch);clearTimeout(timer);watch=null;$('share').hidden=true;
+const r=shareRef;shareRef=null;if(r)await F.deleteDoc(r).catch(fail)}
+on('share',stop);
+</script>
+</body></html>
