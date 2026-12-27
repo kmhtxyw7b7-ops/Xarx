@@ -18,19 +18,41 @@ button{cursor:pointer}input{flex:1;min-width:0;width:100%}
 .m img,.m audio{max-width:100%;display:block}
 iframe{width:100%;height:200px;border:0;border-radius:14px}
 #share{background:#b3263e;width:100%;margin-top:8px}
+
+body{background:radial-gradient(circle at 20% 0,#5aa9ff66,transparent 45%),radial-gradient(circle at 90% 30%,#8b6bff55,transparent 45%),linear-gradient(#0c2452,#030817) fixed}
+canvas#snow{position:fixed;inset:0;pointer-events:none;z-index:9}
+h1{font-size:2.6rem;margin:6px 0 14px;text-shadow:0 0 24px #9fd8ff}
+.card{background:linear-gradient(145deg,#ffffff24,#ffffff0a);border:1px solid #cfe9ff44;border-radius:26px;padding:16px;margin-top:12px;box-shadow:0 14px 34px #0007,inset 0 1px #fff4;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.card h2{font-size:.95rem;color:#bfe0ff}.hero{text-align:center}.hero .big{font-size:4.5rem;filter:drop-shadow(0 0 18px #9fd8ff)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:12px 0}.tags span{padding:6px 12px;border-radius:20px;background:#ffffff18;font-size:.82rem}
+button{transition:transform .12s,box-shadow .2s}button:active{transform:scale(.95);box-shadow:0 0 20px #9fd8ff}
+#google,#add,#ask,#send{background:linear-gradient(135deg,#fff,#a9d8ff);color:#08204a;font-weight:700;border:0}
+#google{text-align:center;border-radius:30px;padding:15px}
+#code{display:block;font:700 2rem ui-monospace,Menlo,monospace;letter-spacing:.18em;margin:6px 0 10px;text-shadow:0 0 16px #7fc4ff}
+#chats:empty::after{content:"Henüz sohbet yok. Bir ID yazıp istek gönder ❄️";display:block;padding:18px;text-align:center;color:#bcd4ef}
+#chats .row{display:flex;align-items:center;gap:10px;border-radius:20px}
+#chats .row::before{content:"❄";display:grid;place-content:center;width:42px;height:42px;flex:none;border-radius:50%;background:linear-gradient(135deg,#63b3ff,#8b6bff);font-size:1.3rem}
+.m{border-radius:20px 20px 20px 6px}.me{border-radius:20px 20px 6px 20px;background:linear-gradient(135deg,#2e9bff,#6a5cff)}
+#msgs{height:52vh;padding:10px;border-radius:22px;background:#0004;border:1px solid #cfe9ff22}
 </style></head><body>
+<canvas id="snow"></canvas>
 <main>
 <h1>❄️ xarX</h1>
 <p id="err" role="alert"></p>
-<section id="login">
+<section id="login" class="card hero">
+<div class="big">🏔️</div><h2>Kar gibi sade, sana özel sohbet</h2>
+<div class="tags"><span>💬 Mesaj</span><span>📷 Fotoğraf</span><span>🎤 Sesli</span><span>📍 Onaylı konum</span></div>
 <button class="row" id="google">Google ile giriş</button>
 <button class="row" id="apple" hidden> Apple ile giriş</button>
 </section>
 <section id="home" hidden>
-<p>Senin ID’n: <b id="code"></b></p>
+<div class="card hero"><h2>SENİN xarX ID’N</h2><b id="code"></b><button id="copy">📋 ID’yi kopyala</button></div>
+<div class="card"><h2>👥 Arkadaş ekle</h2>
 <div class="line"><input id="find" placeholder="Arkadaş ID’si" maxlength="8"><button id="add">İstek gönder</button></div>
-<div id="chats"></div>
-<div class="line"><input id="wa" type="tel" placeholder="05xx numara"><button id="ask">Sorgula</button></div>
+</div>
+<div class="card"><h2>💬 Sohbetler</h2><div id="chats"></div></div>
+<div class="card"><h2>🟢 WhatsApp’ta aç</h2>
+<div class="line"><input id="wa" type="tel" placeholder="05xx numara"><button id="ask">Sorgula</button></div></div>
 <button class="row" id="out">Çıkış</button>
 </section>
 <section id="chat" hidden>
@@ -136,5 +158,12 @@ timer=setTimeout(stop,59*60000)}
 async function stop(){if(watch!=null)navigator.geolocation.clearWatch(watch);clearTimeout(timer);watch=null;$('share').hidden=true;
 const r=shareRef;shareRef=null;if(r)await F.deleteDoc(r).catch(fail)}
 on('share',stop);
+</script>
+<script>
+document.getElementById('copy').onclick=async e=>{try{await navigator.clipboard.writeText(document.getElementById('code').textContent);e.target.textContent='✅ Kopyalandı'}catch(x){e.target.textContent='ID’ye basılı tutup kopyala'}};
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches){const c=document.getElementById('snow'),x=c.getContext('2d');
+const size=()=>{c.width=innerWidth;c.height=innerHeight};size();onresize=size;
+const F=Array.from({length:70},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:1+Math.random()*2.5,v:.3+Math.random()}));
+(function d(){x.clearRect(0,0,c.width,c.height);x.fillStyle='#fffa';for(const f of F){f.y+=f.v;f.x+=Math.sin(f.y/35)*.4;if(f.y>c.height)f.y=-4;x.beginPath();x.arc(f.x,f.y,f.r,0,7);x.fill()}requestAnimationFrame(d)})()}
 </script>
 </body></html>
