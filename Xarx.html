@@ -2,6 +2,9 @@
 <html lang="tr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>xarX</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <style>
 *{box-sizing:border-box;margin:0}
 body{min-height:100vh;background:linear-gradient(#1b4f8f,#030a1c) fixed;color:#fff;font:16px -apple-system,system-ui,sans-serif}
@@ -66,7 +69,7 @@ body.light .me,body.light #tabs button{color:#fff}body.light .card h2{color:#315
 <div class="card"><h2>💬 Sohbetler</h2><input id="q1" placeholder="🔍 Sohbet ara"><div id="chats"></div></div>
 <div class="card"><h2>🟢 WhatsApp’ta aç</h2>
 <div class="line"><input id="wa" type="tel" placeholder="05xx numara"><button id="ask">Sorgula</button></div></div>
-<div class="card" id="prefs"><h2>⚙️ Görünüm ve ses</h2><button class="row" id="light"></button><button class="row" id="color">🎨 Balon rengini değiştir</button><button class="row" id="snd"></button></div>
+<div class="card" id="prefs"><h2>⚙️ Görünüm ve ses</h2><button class="row" id="light"></button><button class="row" id="color">🎨 Balon rengini değiştir</button><button class="row" id="snd"></button><button class="row" id="push">📲 Bildirimleri aç</button></div>
 <nav id="tabs"><button>💬<br>Sohbetler</button><button>➕<br>Ekle</button><button>⚙️<br>Ayarlar</button></nav>
 <button class="row" id="out">Çıkış</button>
 </section>
@@ -106,7 +109,7 @@ const on=(id,fn)=>$(id).onclick=async()=>{$('err').textContent='';try{await fn()
 
 on('google',()=>A.signInWithPopup(auth,new A.GoogleAuthProvider()));
 on('apple',()=>A.signInWithPopup(auth,new A.OAuthProvider('apple.com')));
-on('out',async()=>{await stop();await A.signOut(auth)});
+on('out',async()=>{await stop();await F.deleteDoc(ref('push',me.uid)).catch(()=>{});await A.signOut(auth)});
 
 A.onAuthStateChanged(auth,async u=>{try{
 listSub?.();leave();me=u;if(!u){view('login');return}
@@ -152,6 +155,17 @@ $('viewer').onclick=()=>$('viewer').hidden=true;
 const cards=$('home').querySelectorAll(':scope>.card'),pages=[[cards[2]],[cards[0],cards[1],cards[3]],[cards[4],$('out')]];
 const tab=i=>{pages.forEach((p,j)=>p.forEach(e=>e.hidden=i!==j));[...$('tabs').children].forEach((b,j)=>b.classList.toggle('sel',i===j))};
 [...$('tabs').children].forEach((b,i)=>b.onclick=()=>tab(i));tab(0);
+// CLOUDFLARE WORKER ADRESİ
+const PUSH_URL='https://xarx-push.w55hvskhst.workers.dev';
+const PUB='BJw02_xXnlCF5DicaVedXW5m38g6kUAbcCTrIBxHmB01PATcCdS1X7ur5WJCu0_eX7Kfry1a5-0hepk4JG0vOBI';
+on('push',async()=>{
+if(!('PushManager' in window))throw new Error('Önce Ana Ekrana Ekle, sonra uygulamayı oradan aç');
+if(await Notification.requestPermission()!=='granted')throw new Error('Bildirim izni verilmedi');
+await navigator.serviceWorker.register('sw.js');const reg=await navigator.serviceWorker.ready;
+const key=Uint8Array.from(atob(PUB.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+const sub=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
+await F.setDoc(ref('push',me.uid),{endpoint:sub.endpoint});$('push').textContent='✅ Bildirimler açık'});
+async function notify(id){if(!PUSH_URL)return;try{await fetch(PUSH_URL,{method:'POST',headers:{Authorization:'Bearer '+await me.getIdToken()},body:JSON.stringify({to:id.split('_').find(x=>x!==me.uid)})})}catch(e){}}
 function leave(){$('acts').hidden=true;subs.forEach(f=>f());subs=[];cid=null;$('map').replaceChildren();$('msgs').replaceChildren()}
 function open(id,name){leave();cid=id;view('chat');$('who').textContent=name;$('menu').hidden=true;
 const other=id.split('_').find(x=>x!==me.uid);
@@ -178,8 +192,8 @@ const la=Number(p.lat),lo=Number(p.lng),f=el('iframe');
 f.src=`https://www.openstreetmap.org/export/embed.html?bbox=${lo-.004},${la-.003},${lo+.004},${la+.003}&marker=${la},${lo}`;
 $('map').replaceChildren(el('p','Canlı konum, son: '+p.at),f)},()=>$('map').replaceChildren()))}
 
-async function post(type,data,extra={}){if(data.length>900000)throw new Error('Dosya çok büyük');
-await F.addDoc(F.collection(db,'chats',cid,'msgs'),{from:me.uid,type,data,at:F.serverTimestamp(),...extra})}
+async function post(type,data,extra={}){const to=cid;if(data.length>900000)throw new Error('Dosya çok büyük');
+await F.addDoc(F.collection(db,'chats',cid,'msgs'),{from:me.uid,type,data,at:F.serverTimestamp(),...extra});if(type!=='react')notify(to)}
 on('back',()=>{leave();view('home')});
 on('send',async()=>{const t=$('text').value.trim();if(t){$('text').value='';const re=reply;reply='';$('replybar').hidden=true;await post('text',t,re?{re}:{})}});
 on('plus',()=>{$('menu').hidden=!$('menu').hidden});
