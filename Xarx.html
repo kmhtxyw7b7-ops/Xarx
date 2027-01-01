@@ -59,6 +59,20 @@ body.light .me,body.light #tabs button{color:#fff}body.light .card h2{color:#315
 #msgs{gap:10px;background:radial-gradient(#ffffff18 1px,transparent 1.5px) 0 0/22px 22px,#0004}
 .m{padding:10px 14px;box-shadow:0 6px 16px #0004}#menu{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#menu[hidden]{display:none}#menu .row{text-align:center;font-size:.85rem}
 #chats .row{padding:14px;box-shadow:0 8px 20px #0005}
+
+:root{--me:linear-gradient(135deg,#0f7a55,#0b4d3a);--gd:linear-gradient(135deg,#f6e3a6,#c99a3f)}
+body{background:radial-gradient(circle at 50% -10%,#123d30,#050807 55%) fixed;color:#f8f3e4}h1{color:#e6c878;font-weight:200}
+.card{background:linear-gradient(160deg,#ffffff12,#ffffff05);border-color:#e6c87855;border-radius:22px}.card h2{color:#e6c878;letter-spacing:.06em}
+.gold,#google,#add,#send{background:var(--gd)!important;color:#1b1405!important;font-weight:700;border:0;text-align:center}
+#tabs{background:#080d0bf2;border-color:#e6c87866;width:min(96%,460px);justify-content:space-between}#tabs button{padding:7px 2px;flex:1}
+#tabs svg{display:block;margin:auto;width:24px;height:24px;fill:none;stroke:#e6c878;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}#tabs .sel{background:#e6c87826}
+#croc{position:fixed;right:6px;bottom:calc(env(safe-area-inset-bottom) + 86px);width:78px;height:78px;padding:0;border:0;background:none;z-index:11}
+.arm{transform-origin:72px 62px;animation:wave 1.2s ease-in-out infinite}@keyframes wave{50%{transform:rotate(22deg)}}
+#bubble{position:fixed;right:14px;bottom:calc(env(safe-area-inset-bottom) + 170px);z-index:11;background:var(--gd);color:#1b1405;font-weight:700}
+#chat:not([hidden])~*{}body:has(#chat:not([hidden])) #croc{display:none}
+#steps{font-size:5rem;font-weight:200;text-align:center;color:#e6c878}#live{text-align:center}
+.rk{display:flex;align-items:center;gap:10px}.rk img,#pimg{width:40px;height:40px;border-radius:50%;object-fit:cover;background:#ffffff18}.rk span{flex:1}
+#pimg{width:96px;height:96px;display:block;margin:auto}#prof input{margin-top:8px}label input{width:auto}
 </style></head><body>
 <canvas id="snow"></canvas>
 <main>
@@ -73,14 +87,17 @@ body.light .me,body.light #tabs button{color:#fff}body.light .card h2{color:#315
 <section id="home" hidden>
 <div class="card" id="acc"><div id="av"></div><div><b id="myname"></b><small id="mymail"></small></div></div>
 <div class="card hero"><h2>SENİN xarX ID’N</h2><b id="code"></b><button id="copy">📋 ID’yi kopyala</button></div>
-<div class="card"><h2>👥 Arkadaş ekle</h2>
+<div class="card"><h2>Arkadaş ekle</h2>
 <div class="line"><input id="find" placeholder="Arkadaş ID’si" maxlength="8"><button id="add">İstek gönder</button></div>
 </div>
-<div class="card"><h2>💬 Sohbetler</h2><input id="q1" placeholder="🔍 Sohbet ara"><div id="chats"></div></div>
-<div class="card"><h2>🟢 WhatsApp’ta aç</h2>
-<div class="line"><input id="wa" type="tel" placeholder="05xx numara"><button id="ask">Sorgula</button></div></div>
-<div class="card" id="prefs"><h2>⚙️ Görünüm ve ses</h2><button class="row" id="light"></button><button class="row" id="color">🎨 Balon rengini değiştir</button><button class="row" id="snd"></button><button class="row" id="push">📲 Bildirimleri aç</button></div>
-<nav id="tabs"><button>💬<br>Sohbetler</button><button>➕<br>Ekle</button><button>⚙️<br>Ayarlar</button></nav>
+<div class="card"><h2>Sohbetler</h2><input id="q1" placeholder="🔍 Sohbet ara"><div id="chats"></div></div>
+
+<div class="card" id="prefs"><h2>Görünüm ve ses</h2><button class="row" id="light"></button><button class="row" id="color">🎨 Balon rengini değiştir</button><button class="row" id="snd"></button><button class="row" id="push">📲 Bildirimleri aç</button></div>
+<nav id="tabs"><button><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>Sohbet</button><button><svg viewBox="0 0 24 24"><path d="M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c0-8 14-8 14 0M19 7v8M15 11h8"/></svg>Ekle</button><button><svg viewBox="0 0 24 24"><path d="M13 5a2 2 0 100-3 2 2 0 000 3zM13 7l-3 7 4 3 1 5M10 14l-4 7M12 9l6 4M12 8L7 10v4"/></svg>Yürüyüş</button><button><svg viewBox="0 0 24 24"><path d="M7 3h10v6a5 5 0 01-10 0zM12 14v4M7 21h10M7 5H3c0 4 2 5 4 5M17 5h4c0 4-2 5-4 5"/></svg>Sıralama</button><button><svg viewBox="0 0 24 24"><path d="M12 12a5 5 0 100-10 5 5 0 000 10zM3 22c1-9 17-9 18 0"/></svg>Profil</button></nav>
+<div class="card" id="walk"><h2>Yürüyüş</h2><div id="friends"></div><button class="row gold" id="start">Yürüyüşü başlat</button>
+<div id="live" hidden><div id="steps">0</div><small>adım · uygulama ve ekran açıkken sayılır</small><div id="squares"></div><div id="wmap"></div><button class="row gold" id="finish">Yürüyüşü bitir</button></div></div>
+<div class="card" id="rank"><h2>Türkiye madalya sıralaması</h2><small>xarX kullanıcıları arasında</small><div id="board"></div></div>
+<div class="card" id="prof"><h2>Profili düzenle</h2><img id="pimg" alt=""><input id="pname" maxlength="40" placeholder="Adın"><input id="pbio" maxlength="80" placeholder="Hakkında"><input id="pfile" type="file" accept="image/*"><button class="row gold" id="psave">Kaydet</button></div>
 <button class="row" id="out">Çıkış</button>
 </section>
 <section id="chat" hidden>
@@ -100,6 +117,8 @@ body.light .me,body.light #tabs button{color:#fff}body.light .card h2{color:#315
 </section>
 <button id="share" hidden>📍 Konumun paylaşılıyor. Durdur</button>
 </main>
+<button id="bubble" hidden>Yürüyüşe başla</button>
+<button id="croc" aria-label="Timsah rehber"><svg viewBox="0 0 100 100"><ellipse cx="52" cy="70" rx="24" ry="27" fill="#2f9e68"/><ellipse cx="52" cy="76" rx="14" ry="18" fill="#f3e2a9"/><path class="arm" d="M72 62Q92 52 88 34" stroke="#2f9e68" stroke-width="10" fill="none" stroke-linecap="round"/><rect x="12" y="34" width="62" height="24" rx="12" fill="#37b578"/><circle cx="46" cy="30" r="10" fill="#37b578"/><circle cx="65" cy="30" r="10" fill="#37b578"/><circle cx="46" cy="29" r="4"/><circle cx="65" cy="29" r="4"/><circle cx="21" cy="42" r="2"/><path d="M18 50Q42 60 66 49" stroke="#145239" stroke-width="3" fill="none"/></svg></button>
 <div id="viewer" hidden><img id="big" alt="Fotoğraf"></div>
 <script type="module">
 const V='https://www.gstatic.com/firebasejs/10.12.2/firebase-';
@@ -143,7 +162,6 @@ const members=[me.uid,s.data().uid].sort();
 await F.setDoc(ref('chats',members.join('_')),{members,from:me.uid,fromName:my.name,fromCode:my.code,toName:s.data().name,status:'pending'});
 $('find').value=''});
 
-on('ask',()=>{let n=$('wa').value.replace(/\D/g,'');if(n.startsWith('00'))n=n.slice(2);else if(n.startsWith('0'))n='90'+n.slice(1);else if(n.length===10)n='90'+n;if(n)location.href='https://wa.me/'+n});
 
 const pref=(k,v)=>{try{if(v===undefined)return localStorage.getItem('x_'+k);localStorage.setItem('x_'+k,v)}catch(e){}};
 let light=pref('light')==='1',sound=pref('snd')!=='0',col=+pref('col')||0,ac;
@@ -162,8 +180,8 @@ for(const r of ['❤️','😂','👍','😮','😢']){const b=el('button',r);b.
 const rb=el('button','↩︎');rb.setAttribute('aria-label','Yanıtla');rb.onclick=()=>{reply=sel.text.slice(0,80);$('replybar').textContent='↩︎ '+reply+'  ✕';$('replybar').hidden=false;$('acts').hidden=true;$('text').focus()};$('acts').append(rb);
 on('replybar',()=>{reply='';$('replybar').hidden=true});
 $('viewer').onclick=()=>$('viewer').hidden=true;
-const cards=$('home').querySelectorAll(':scope>.card'),pages=[[cards[2]],[cards[0],cards[1],cards[3]],[cards[4],$('out')]];
-const tab=i=>{pages.forEach((p,j)=>p.forEach(e=>e.hidden=i!==j));[...$('tabs').children].forEach((b,j)=>b.classList.toggle('sel',i===j))};
+const cards=$('home').querySelectorAll(':scope>.card'),pages=[[$('chats').parentElement],[$('code').parentElement,$('find').closest('.card')],[$('walk')],[$('rank')],[$('acc'),$('prof'),$('prefs'),$('out')]];
+const tab=i=>{pages.forEach((p,j)=>p.forEach(e=>e.hidden=i!==j));[...$('tabs').children].forEach((b,j)=>b.classList.toggle('sel',i===j));if(me&&i===2)friends().catch(fail);if(me&&i===3)board().catch(fail);if(me&&i===4)profile().catch(fail)};
 [...$('tabs').children].forEach((b,i)=>b.onclick=()=>tab(i));tab(0);
 // CLOUDFLARE WORKER ADRESİ
 const PUSH_URL='https://xarx-push.w55hvskhst.workers.dev';
@@ -189,6 +207,7 @@ const k=when.toLocaleDateString('tr-TR',{day:'numeric',month:'long'});if(k!==day
 const box=el('div','','m'+(mine?' me':''));if(m.re)box.append(el('div',String(m.re),'quote'));
 if(m.type==='text')box.append(el('span',m.data));
 else if(m.type==='locreq'){box.append(el('span','📍 Konum isteği'));if(!mine){const g=el('button','Paylaş','row');g.onclick=()=>give().catch(fail);box.append(g)}}
+else if(m.type==='walk'){box.append(el('span','Yürüyüş daveti'));if(!mine){const j=el('button','Katıl','row gold');j.onclick=()=>join(String(m.data)).catch(fail);box.append(j)}}
 else if(String(m.data).startsWith('data:')){const x=el(m.type==='img'?'img':'audio');x.src=m.data;x.controls=true;if(m.type==='img'){box.classList.add('pic');x.onclick=()=>{$('big').src=x.src;$('viewer').hidden=false}}box.append(x)}
 box.append(el('small',when.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})+(mine?(d.metadata.hasPendingWrites?' 🕓':' ✓'):'')));
 if(rx[d.id])box.append(el('b',Object.values(rx[d.id]).join(''),'rx'));
@@ -232,6 +251,39 @@ timer=setTimeout(stop,59*60000)}
 async function stop(){if(watch!=null)navigator.geolocation.clearWatch(watch);clearTimeout(timer);watch=null;$('share').hidden=true;
 const r=shareRef;shareRef=null;if(r)await F.deleteDoc(r).catch(fail)}
 on('share',stop);
+
+let W,wsub,count=0,pos=null,gps,beat,lock,last=0,g=9.8;
+const motion=async()=>{if(window.DeviceMotionEvent?.requestPermission&&await DeviceMotionEvent.requestPermission()!=='granted')throw new Error('Hareket izni verilmedi')};
+const step=e=>{const a=e.accelerationIncludingGravity;if(!a||a.x==null)return;const m=Math.hypot(a.x,a.y,a.z);g=g*.9+m*.1;if(m-g>1.4&&Date.now()-last>330){last=Date.now();$('steps').textContent=++count}};
+async function friends(){const q=await F.getDocs(F.query(F.collection(db,'chats'),F.where('members','array-contains',me.uid)));
+$('friends').replaceChildren(el('small','Birlikte yürümek istediklerini seç'),...q.docs.filter(d=>d.data().status==='ok').map(d=>{const c=d.data(),l=el('label','','row'),x=el('input');x.type='checkbox';x.value=d.id;l.append(x,' '+(c.from===me.uid?c.toName:c.fromName));return l}))}
+const mineRef=()=>ref('walks',W,'p',me.uid);
+const send=done=>F.setDoc(mineRef(),{name:my.name,steps:count,done,at:Date.now(),...(pos&&!done?pos:{})});
+const ok=()=>confirm('Yürüyüş boyunca konumun ve adımların bu yürüyüşe davetli kişilere görünecek. Onaylıyor musun?');
+async function begin(id){W=id;count=0;pos=null;$('steps').textContent=0;$('live').hidden=false;$('start').hidden=true;
+addEventListener('devicemotion',step);lock=await navigator.wakeLock?.request('screen').catch(()=>null);
+gps=navigator.geolocation.watchPosition(p=>pos={lat:p.coords.latitude,lng:p.coords.longitude},()=>{});
+await send(false);beat=setInterval(()=>send(false).catch(fail),5000);
+wsub?.();wsub=F.onSnapshot(F.collection(db,'walks',id,'p'),q=>{const all=q.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.steps-a.steps||a.id.localeCompare(b.id));
+$('squares').replaceChildren(...all.map(p=>{const b=el('button',p.name+' · '+p.steps+(p.done?' ✓':''),'row');b.onclick=()=>{if(p.lat==null)return;const la=+p.lat,lo=+p.lng,f=el('iframe');f.src=`https://www.openstreetmap.org/export/embed.html?bbox=${lo-.0015},${la-.001},${lo+.0015},${la+.001}&marker=${la},${lo}`;$('wmap').replaceChildren(f)};return b}));
+award(id,all).catch(fail)},fail)}
+async function award(id,all){if(all.length<2||!all.every(p=>p.done||Date.now()-p.at>600000))return;const w=all[0];if(w.id!==me.uid||w.steps<50||pref('m'+id))return;pref('m'+id,'1');
+const s=await F.getDoc(ref('board',me.uid)),medals=(s.data()?.medals||0)+1;await F.setDoc(ref('board',me.uid),{...s.data(),name:my.name,medals});alert('Tebrikler, madalyayı kazandın!')}
+on('start',async()=>{await motion();if(!ok())return;const chats=[...$('friends').querySelectorAll('input:checked')].map(x=>x.value).slice(0,7);
+const members=[me.uid,...chats.map(c=>c.split('_').find(x=>x!==me.uid))],d=F.doc(F.collection(db,'walks'));
+await F.setDoc(d,{host:me.uid,members});for(const c of chats)await F.addDoc(F.collection(db,'chats',c,'msgs'),{from:me.uid,type:'walk',data:d.id,at:F.serverTimestamp()});await begin(d.id)});
+async function join(id){await motion();if(!ok())return;leave();view('home');tab(2);await begin(id)}
+async function finish(){if(!beat)return;clearInterval(beat);beat=null;navigator.geolocation.clearWatch(gps);removeEventListener('devicemotion',step);lock?.release();$('wmap').replaceChildren();$('finish').hidden=true;await send(true);setTimeout(()=>{$('live').hidden=true;$('start').hidden=false;$('finish').hidden=false},8000)}
+on('finish',finish);
+async function board(){const q=await F.getDocs(F.query(F.collection(db,'board'),F.orderBy('medals','desc'),F.limit(20)));
+$('board').replaceChildren(...q.docs.map((d,i)=>{const p=d.data(),r=el('div','','row rk'),im=el('img');if(String(p.photo).startsWith('data:image/'))im.src=p.photo;r.append(el('b',i+1+'.'),im,el('span',p.name),el('b',p.medals+' madalya'));return r}))}
+let photo='';
+async function profile(){const u=(await F.getDoc(ref('users',me.uid))).data();$('pname').value=u.name;$('pbio').value=u.bio||'';photo=u.photo||'';if(photo)$('pimg').src=photo}
+$('pfile').onchange=async e=>{try{const i=await createImageBitmap(e.target.files[0]),c=el('canvas'),m=Math.min(i.width,i.height);c.width=c.height=128;c.getContext('2d').drawImage(i,(i.width-m)/2,(i.height-m)/2,m,m,0,0,128,128);photo=$('pimg').src=c.toDataURL('image/jpeg',.7)}catch(x){fail(x)}};
+on('psave',async()=>{const name=$('pname').value.trim();if(!name)return;my={...my,name,bio:$('pbio').value,photo};
+await F.setDoc(ref('users',me.uid),my);await F.updateDoc(ref('codes',my.code),{name});const s=await F.getDoc(ref('board',me.uid));await F.setDoc(ref('board',me.uid),{name,photo,medals:s.data()?.medals||0});$('myname').textContent=name;$('psave').textContent='Kaydedildi'});
+$('croc').onclick=()=>$('bubble').hidden=!$('bubble').hidden;
+$('bubble').onclick=()=>{$('bubble').hidden=true;if(me){leave();view('home');tab(2)}};
 </script>
 <script>
 document.getElementById('copy').onclick=async e=>{try{await navigator.clipboard.writeText(document.getElementById('code').textContent);e.target.textContent='✅ Kopyalandı'}catch(x){e.target.textContent='ID’ye basılı tutup kopyala'}};
