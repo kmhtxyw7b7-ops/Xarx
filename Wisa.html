@@ -85,7 +85,7 @@ body{background:radial-gradient(circle at 50% -10%,#123d30,#050807 55%) fixed;co
 body:has(#login:not([hidden])) #croc,body:has(#setup:not([hidden])) #croc{display:none}
 </style><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script></head><body>
 <main>
-<h1>Wisa</h1>
+<h1><img src="icon.png" alt="">Wisa<span></span><button id="hs" aria-label="Ara"><svg viewBox="0 0 24 24"><path d="M11 4a7 7 0 100 14 7 7 0 000-14zM16 16l5 5"/></svg></button><button id="hn" aria-label="Yeni sohbet"><svg viewBox="0 0 24 24"><path d="M4 5h9M4 5v15h15v-9M9 15l1-4 8-8 3 3-8 8z"/></svg></button></h1>
 <p id="err" role="alert"></p>
 <section id="login" class="card hero"><img class="logo" src="icon.png" alt="Wisa"><h2>Wisa’e hoş geldin</h2><p>Mesaj, arama ve birlikte yürüyüş</p>
 <input id="mail" type="email" autocomplete="email" placeholder="E-posta"><input id="pw" type="password" autocomplete="current-password" placeholder="Şifre (en az 6 karakter)">
@@ -93,6 +93,7 @@ body:has(#login:not([hidden])) #croc,body:has(#setup:not([hidden])) #croc{displa
 <button class="row" id="google">Google ile devam et</button><button id="apple" hidden></button></section>
 <section id="setup" class="card hero" hidden><img class="logo" src="icon.png" alt="Wisa"><h2>Seni tanıyalım</h2><input id="first" maxlength="20" placeholder="Adın"><input id="sur" maxlength="19" placeholder="Soyadın (isteğe bağlı)"><button class="row gold" id="save1">Devam et</button></section>
 <section id="home" hidden>
+<div id="strip"></div><input id="sfile" type="file" accept="image/*" hidden>
 <div class="card" id="acc"><div id="av"></div><div><b id="myname"></b><small id="mymail"></small></div></div>
 <div class="card hero"><h2>SENİN Wisa ID’N</h2><b id="code"></b><button id="copy">ID’yi kopyala</button></div>
 <div class="card"><h2>Arkadaş ekle</h2>
@@ -100,7 +101,7 @@ body:has(#login:not([hidden])) #croc,body:has(#setup:not([hidden])) #croc{displa
 </div>
 <div class="card"><h2>Sohbetler</h2><input id="q1" placeholder="Sohbet ara"><div id="chats"></div></div>
 
-<div class="card" id="blocked"><h2>Engellenenler</h2><div id="blist"></div></div><div class="card" id="prefs"><h2>Görünüm ve ses</h2><button class="row" id="light"></button><button class="row" id="color">Balon rengini değiştir</button><button class="row" id="snd"></button><button class="row" id="push">Bildirimleri aç</button></div>
+<div class="card" id="status"><h2>Durum</h2><small>Yalnızca arkadaşların görür, 24 saat sonra gizlenir.</small><button class="row" id="sadd">Durum fotoğrafı ekle</button><button class="row red" id="sdel">Durumumu sil</button></div><div class="card" id="blocked"><h2>Engellenenler</h2><div id="blist"></div></div><div class="card" id="prefs"><h2>Görünüm ve ses</h2><button class="row" id="light"></button><button class="row" id="color">Balon rengini değiştir</button><button class="row" id="snd"></button><button class="row" id="push">Bildirimleri aç</button></div>
 
 <div class="card" id="prof"><h2>Profili düzenle</h2><img id="pimg" alt=""><input id="pname" maxlength="40" placeholder="Adın"><input id="pbio" maxlength="80" placeholder="Hakkında"><input id="pfile" type="file" accept="image/*"><button class="row gold" id="psave">Kaydet</button></div>
 <button class="row" id="out">Çıkış</button>
@@ -122,10 +123,10 @@ body:has(#login:not([hidden])) #croc,body:has(#setup:not([hidden])) #croc{displa
 </section>
 <button id="share" hidden>Konumun paylaşılıyor. Durdur</button>
 </main>
-<nav id="tabs"><button><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>Sohbet</button><button><svg viewBox="0 0 24 24"><path d="M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c0-8 14-8 14 0M19 7v8M15 11h8"/></svg>Ekle</button><button><svg viewBox="0 0 24 24"><path d="M12 12a5 5 0 100-10 5 5 0 000 10zM3 22c1-9 17-9 18 0"/></svg>Profil</button></nav>
+<nav id="tabs"><button><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4zM8 11h.1M12 11h.1M16 11h.1"/></svg>Sohbetler</button><button><svg viewBox="0 0 24 24"><path d="M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c0-8 14-8 14 0M16 4a4 4 0 010 7M18 15c3 1 4 3 4 6"/></svg>Kişiler</button><button><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 100 18 9 9 0 000-18zM12 9a3 3 0 100 6 3 3 0 000-6z"/></svg>Durum</button><button><svg viewBox="0 0 24 24"><path d="M12 12a5 5 0 100-10 5 5 0 000 10zM3 22c1-9 17-9 18 0"/></svg>Profil</button></nav>
 <div id="full" class="over" hidden><div id="lmap"></div><div id="stats"></div><button class="row" id="closemap">Kapat</button></div>
 <div id="ptt" class="over" hidden><h2 id="pname2">Telsiz</h2><p>Basılı tut ve konuş, bırakınca gönderilir. Karşıdaki bu ekrandaysa hemen duyar.</p><button id="talk"><svg viewBox="0 0 24 24"><path d="M12 3a3 3 0 00-3 3v6a3 3 0 006 0V6a3 3 0 00-3-3zM5 11a7 7 0 0014 0M12 18v3"/></svg></button><button class="row" id="closeptt">Kapat</button></div>
-<div id="sheet" class="over" hidden><h2 id="sname"></h2><input id="nick" maxlength="30" placeholder="Bu kişiye özel ad"><button class="row" id="savenick">Adı kaydet</button><button class="row" id="blk">Engelle</button><button class="row red" id="unfriend">Arkadaşı sil</button><button class="row" id="closesheet">Kapat</button></div>
+<div id="sheet" class="over" hidden><h2 id="sname"></h2><input id="nick" maxlength="30" placeholder="Bu kişiye özel ad"><button class="row" id="savenick">Adı kaydet</button><button class="row" id="pin">Sabitle / sabiti kaldır</button><button class="row" id="blk">Engelle</button><button class="row red" id="unfriend">Arkadaşı sil</button><button class="row" id="closesheet">Kapat</button></div>
 <div id="dlg" hidden><div><b id="dt"></b><p id="dm"></p><div><button id="dno"></button><button id="dyes"></button></div></div></div>
 <div id="callui" hidden><video id="rv" autoplay playsinline></video><video id="lv" autoplay playsinline muted></video><h2 id="cname"></h2><div class="line"><button class="gold" id="answer">Cevapla</button><button id="end">Kapat</button></div></div>
 <div id="welcome" hidden></div>
@@ -152,7 +153,7 @@ on('apple',()=>A.signInWithPopup(auth,new A.OAuthProvider('apple.com')));
 on('out',async()=>{await stop();await F.deleteDoc(ref('push',me.uid)).catch(()=>{});await A.signOut(auth)});
 
 A.onAuthStateChanged(auth,async u=>{try{
-listSub?.();leave();me=u;if(!u){view('login');return}
+listSub?.();leave();wipe();me=u;if(!u){view('login');return}
 const s=await F.getDoc(ref('users',u.uid));
 if(s.exists())my=s.data();else{
 const abc='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -164,7 +165,7 @@ listSub=F.onSnapshot(F.query(F.collection(db,'chats'),F.where('members','array-c
 $('chats').replaceChildren(...q.docs.map(d=>{const c=d.data(),mine=c.from===u.uid,name=my.nick?.[d.id]||(mine?c.toName:c.fromName);
 const b=el('button',name+(c.status==='ok'?'':mine?' · bekliyor':' · istek: kabul et?'),'row');
 b.onclick=()=>{if(c.status==='ok')open(d.id,name);else if(!mine){
-ask('Arkadaşlık isteği',name+' seni eklemek istiyor.','Kabul et','Reddet').then(y=>(y?F.updateDoc(d.ref,{status:'ok'}):F.deleteDoc(d.ref)).catch(fail))}};return b}))},fail)
+ask('Arkadaşlık isteği',name+' seni eklemek istiyor.','Kabul et','Reddet').then(y=>(y?F.updateDoc(d.ref,{status:'ok'}):F.deleteDoc(d.ref)).catch(fail))}};if(c.status==='ok')decorate(b,d.id,c,name);return b}));stories(q.docs)},fail)
 }catch(e){fail(e)}});
 
 on('add',async()=>{const s=await F.getDoc(ref('codes',$('find').value.trim().toUpperCase()||'-'));
@@ -191,8 +192,8 @@ for(const r of ['❤️','😂','👍','😮','😢']){const b=el('button',r);b.
 const rb=el('button','↩︎');rb.setAttribute('aria-label','Yanıtla');rb.onclick=()=>{reply=sel.text.slice(0,80);$('replybar').textContent='↩︎ '+reply+'  ✕';$('replybar').hidden=false;$('acts').hidden=true;$('text').focus()};$('acts').append(rb);
 on('replybar',()=>{reply='';$('replybar').hidden=true});
 $('viewer').onclick=()=>$('viewer').hidden=true;
-const pages=[[$('chats').parentElement],[$('code').parentElement,$('find').closest('.card')],[$('acc'),$('prof'),$('blocked'),$('prefs'),$('out')]];
-const tab=i=>{pages.forEach((p,j)=>p.forEach(e=>e.hidden=i!==j));[...$('tabs').children].forEach((b,j)=>b.classList.toggle('sel',i===j));if(me&&i===2){profile().catch(fail);blocks().catch(fail)}};
+const pages=[[$('chats').parentElement,$('strip')],[$('code').parentElement,$('find').closest('.card')],[$('status')],[$('acc'),$('prof'),$('blocked'),$('prefs'),$('out')]];
+const tab=i=>{pages.forEach((p,j)=>p.forEach(e=>e.hidden=i!==j));[...$('tabs').children].forEach((b,j)=>b.classList.toggle('sel',i===j));if(me&&i===3){profile().catch(fail);blocks().catch(fail)}};
 [...$('tabs').children].forEach((b,i)=>b.onclick=()=>tab(i));tab(0);
 // CLOUDFLARE WORKER ADRESİ
 const PUSH_URL='https://xarx-push.w55hvskhst.workers.dev';
@@ -206,7 +207,7 @@ const sub=await reg.pushManager.getSubscription()||await reg.pushManager.subscri
 await F.setDoc(ref('push',me.uid),{endpoint:sub.endpoint});$('push').textContent='✅ Bildirimler açık'});
 async function notify(id){if(!PUSH_URL)return;try{await fetch(PUSH_URL,{method:'POST',headers:{Authorization:'Bearer '+await me.getIdToken()},body:JSON.stringify({to:id.split('_').find(x=>x!==me.uid)})})}catch(e){}}
 function leave(){$('acts').hidden=true;subs.forEach(f=>f());subs=[];cid=null;$('map').replaceChildren();$('msgs').replaceChildren()}
-function open(id,name){leave();cid=id;view('chat');subs.push(F.onSnapshot(ref('chats',id,'blk',me.uid),d=>$('blk').textContent=d.exists()?'Engeli kaldır':'Engelle'));$('who').textContent=name;$('menu').hidden=true;
+function open(id,name){leave();cid=id;view('chat');pref('r'+id,Date.now());subs.push(F.onSnapshot(ref('chats',id,'blk',me.uid),d=>$('blk').textContent=d.exists()?'Engeli kaldır':'Engelle'));$('who').textContent=name;$('menu').hidden=true;
 const other=id.split('_').find(x=>x!==me.uid);
 reply='';$('replybar').hidden=true;$('q2').value='';gal=false;let first=true;
 subs.push(F.onSnapshot(F.query(F.collection(db,'chats',id,'msgs'),F.orderBy('at'),F.limitToLast(120)),{includeMetadataChanges:true},q=>{
@@ -299,6 +300,29 @@ on('unfriend',async()=>{if(!await ask('Arkadaşı sil','Sohbet listenden kaldır
 async function blocks(){const q=await F.getDocs(F.query(F.collection(db,'chats'),F.where('members','array-contains',me.uid))),rows=[];
 for(const d of q.docs){const r=ref('chats',d.id,'blk',me.uid);if(!(await F.getDoc(r)).exists())continue;const c=d.data(),b=el('button',(my.nick?.[d.id]||(c.from===me.uid?c.toName:c.fromName))+' · Engeli kaldır','row');b.onclick=()=>F.deleteDoc(r).then(blocks).catch(fail);rows.push(b)}
 $('blist').replaceChildren(...(rows.length?rows:[el('small','Engellediğin kimse yok.')]))}
+
+const info={},rows={},stat={},subsH=new Map(),faces={};
+function wipe(){subsH.forEach(f=>f());subsH.clear();for(const o of [info,rows,stat,faces])for(const k in o)delete o[k];$('strip').replaceChildren()}
+const otherOf=id=>id.split('_').find(x=>x!==me.uid);
+function face(uid,name,cls='av'){const d=el('div',(name||'?')[0].toLocaleUpperCase('tr'),cls);if(faces[uid])d.style.backgroundImage=`url("${faces[uid]}")`,d.textContent='';return d}
+async function loadFace(uid){if(uid in faces)return;faces[uid]='';try{const p=(await F.getDoc(ref('board',uid))).data()?.photo;if(/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(p)){faces[uid]=p;Object.keys(rows).forEach(paintRow);strip()}}catch(e){}}
+async function publish(){try{const u=(await F.getDoc(ref('users',me.uid))).data(),s=await F.getDoc(ref('board',me.uid));await F.setDoc(ref('board',me.uid),{name:u.name,photo:u.photo||'',medals:s.data()?.medals||0})}catch(e){}}
+function decorate(b,id,c,name){const uid=otherOf(id);rows[id]={b,name,uid};loadFace(uid);paintRow(id);
+if(!subsH.has(id))subsH.set(id,F.onSnapshot(F.query(F.collection(db,'chats',id,'msgs'),F.orderBy('at','desc'),F.limit(20)),q=>{const l=q.docs.map(d=>d.data()).filter(m=>m.type!=='react'),m=l[0];if(cid===id)pref('r'+id,Date.now());const read=+pref('r'+id)||0;
+info[id]={t:m?(m.at?.toDate()||new Date()).getTime():0,text:!m?'Merhaba de':({img:'Fotoğraf',audio:'Sesli mesaj',ptt:'Telsiz kaydı',pttreq:'Telsiz daveti',locreq:'Konum isteği'}[m.type]||String(m.data)),mine:m?.from===me.uid,n:l.filter(x=>x.from!==me.uid&&(x.at?.toMillis()||0)>read).length};paintRow(id)},()=>{}))}
+function paintRow(id){const r=rows[id];if(!r)return;const i=info[id]||{t:0,text:'',n:0},pin=my.pins?.includes(id),mid=el('div','','mid'),end=el('div','','end');
+mid.append(el('b',r.name+(pin?' ★':'')),el('small',(i.mine?'✓ ':'')+i.text));if(i.t)end.append(el('small',new Date(i.t).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})));if(i.n&&cid!==id)end.append(el('em',i.n>19?'19+':String(i.n)));
+r.b.className='row chatrow';r.b.replaceChildren(face(r.uid,r.name),mid,end);r.b.style.order=pin?-2147483000:-Math.floor(i.t/1000)}
+function stories(docs){for(const d of docs){if(d.data().status!=='ok'||stat[d.id])continue;const uid=otherOf(d.id);stat[d.id]={};subsH.set('s'+d.id,F.onSnapshot(ref('chats',d.id,'call','s_'+uid),x=>{stat[d.id]=x.data()||{};strip()},()=>{}))}strip()}
+function item(node,label,fn){const b=el('button','','story');b.append(node,el('span',label));b.onclick=fn;return b}
+function strip(){if(!me)return;const add=item(face(me.uid,'+','av add'),'Durum ekle',()=>$('sfile').click());
+$('strip').replaceChildren(add,...Object.entries(rows).map(([id,r])=>{const s=stat[id],live=s?.img&&Date.now()-s.at<86400000&&s.img.startsWith('data:image/');return item(face(r.uid,r.name,live?'av live':'av'),r.name,()=>{if(live){$('big').src=s.img;$('viewer').hidden=false}else open(id,r.name)})}))}
+const mine=async fn=>{const ids=Object.keys(rows);if(!ids.length)throw new Error('Önce bir arkadaş ekle');await Promise.all(ids.map(id=>fn(ref('chats',id,'call','s_'+me.uid))))};
+$('sfile').onchange=async e=>{try{const i=await createImageBitmap(e.target.files[0]),k=Math.min(1,900/Math.max(i.width,i.height)),c=el('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);const img=c.toDataURL('image/jpeg',.6);await mine(r=>F.setDoc(r,{img,at:Date.now()}));$('err').textContent='Durum paylaşıldı'}catch(x){fail(x)}e.target.value=''};
+on('sadd',()=>$('sfile').click());on('sdel',async()=>{await mine(r=>F.deleteDoc(r));$('err').textContent='Durum silindi'});
+on('pin',async()=>{const p=new Set(my.pins);p.has(cid)?p.delete(cid):p.add(cid);my={...my,pins:[...p]};await F.setDoc(ref('users',me.uid),my);paintRow(cid);$('sheet').hidden=true});
+on('hs',()=>{tab(0);$('q1').focus()});on('hn',()=>{tab(1);$('find').focus()});
+A.onAuthStateChanged(auth,u=>{if(u)setTimeout(publish,2500)});
 </script>
 <script>
 document.getElementById('copy').onclick=async e=>{try{await navigator.clipboard.writeText(document.getElementById('code').textContent);e.target.textContent='✅ Kopyalandı'}catch(x){e.target.textContent='ID’ye basılı tutup kopyala'}};
@@ -313,4 +337,15 @@ body:has(#home[hidden]) #tabs{display:none}
 .over{position:fixed;inset:0;z-index:30;background:#000;display:flex;flex-direction:column;gap:10px;padding:calc(env(safe-area-inset-top) + 20px) 18px calc(env(safe-area-inset-bottom) + 14px);overflow:auto;text-align:center}.over input{flex:none}.red{color:#ff453a!important}
 #lmap{flex:1;min-height:200px;border-radius:20px}#talk{width:190px;height:190px;margin:auto;flex:none;border-radius:50%;background:#1c1c1e;border:3px solid #ff9f0a;touch-action:none;user-select:none;-webkit-user-select:none}#talk svg{width:70px;fill:none;stroke:#fff;stroke-width:1.6}#talk.on{background:#ff9f0a;box-shadow:0 0 60px #ff9f0a}
 #dlg{position:fixed;inset:0;z-index:50;background:#000a;display:grid;place-items:center}#dlg>div{width:280px;background:#1c1c1e;border-radius:18px;text-align:center;overflow:hidden}#dlg b{display:block;padding:20px 16px 4px;font-size:1.05rem}#dlg p{padding:0 18px 16px;font-size:.85rem;color:#d1d1d6}#dlg div div{display:flex;border-top:1px solid #38383a}#dlg button{flex:1;border:0;border-radius:0;background:none;color:#0a84ff;padding:13px}#dyes{font-weight:700;border-left:1px solid #38383a!important}
-</style><style>img.logo{width:170px;height:170px;border-radius:38px}</style></body></html>
+</style><style>img.logo{width:170px;height:170px;border-radius:38px}</style><style>
+h1{display:flex;align-items:center;gap:10px;text-align:left;letter-spacing:0!important;font-weight:700!important;margin:4px 0 10px}h1 img{width:44px;height:44px;border-radius:12px}h1 span{flex:1}
+h1 button{width:44px;height:44px;border-radius:50%;padding:10px;background:#151517;border:0}h1 svg{width:100%;height:100%;fill:none;stroke:#4ade80;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+body:has(#home[hidden]) h1{display:none}
+#strip{display:flex;gap:10px;overflow-x:auto;overscroll-behavior:contain;padding:2px 0 6px}.story{flex:none;width:70px;background:none;border:0;padding:0;color:#eee;font-size:.72rem}.story span{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;margin-top:4px}
+.av{width:56px;height:56px;flex:none;margin:auto;border-radius:50%;display:grid;place-content:center;background:#1c1c1e center/cover;font-size:1.4rem;color:#fff}.story .av{width:64px;height:64px;border:2px solid #2c2c2e}.story .live,.story .add{border-color:#4ade80}
+#chats{display:flex;flex-direction:column}#chats .row::before,#chats:empty::after{display:none!important}
+#chats .chatrow{display:flex;gap:12px;align-items:center;background:none;border:0;border-bottom:1px solid #1f1f22;border-radius:0;box-shadow:none;padding:10px 0;margin:0}
+.mid{flex:1;min-width:0;text-align:left}.mid b,.mid small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.mid small,.end small{color:#8e8e93}.end{text-align:right;flex:none}.end em{display:inline-block;min-width:22px;padding:2px 6px;border-radius:12px;background:#4ade80;color:#000;font:700 .75rem system-ui;margin-top:4px}
+#home .card:has(#chats){background:none;border:0;padding:0}#home .card:has(#chats) h2{display:none}#q1{width:100%;border-radius:24px;background:#151517;border:0}
+#tabs{left:0;right:0;bottom:0;transform:none;width:100%;border-radius:0;border:0;border-top:1px solid #222;background:#050505;padding:8px 6px calc(env(safe-area-inset-bottom) + 6px)}#tabs button{color:#8e8e93}#tabs svg{stroke:#8e8e93}#tabs .sel{background:none;color:#4ade80}#tabs .sel svg{stroke:#4ade80}
+</style></body></html>
